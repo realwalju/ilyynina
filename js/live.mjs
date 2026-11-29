@@ -7,12 +7,14 @@ if (goalPanel) {
   function paint(count) {
     const track = goalPanel.querySelector('.goal-track');
     const value = Math.min(count, goal.target);
+    const current = count.toLocaleString('en-US');
+    const target = goal.target.toLocaleString('en-US');
     goalPanel.querySelector('[data-goal-label]').textContent = goal.label;
-    goalPanel.querySelector('[data-goal-count]').textContent =
-      count.toLocaleString('en-US') + ' / ' + goal.target.toLocaleString('en-US');
+    goalPanel.querySelector('[data-goal-count]').textContent = current + ' / ' + target;
     goalPanel.querySelector('[data-goal-bar]').style.width = (100 * value / goal.target) + '%';
     track.setAttribute('aria-valuemax', goal.target);
     track.setAttribute('aria-valuenow', value);
+    track.setAttribute('aria-valuetext', current + ' of ' + target + ' followers');
   }
   paint(goal.saved);
   info('followcount').then(text => {
@@ -38,6 +40,12 @@ function render(state, details = '') {
   meta.hidden = !isLive || !details;
   meta.textContent = details;
   if (isLive) {
+    if (location.protocol === 'file:') {
+      message.querySelector('[data-live-title]').textContent = 'Nina is live on Twitch!';
+      message.querySelector('[data-live-note]').textContent = live.fileNote || live.offlineNote;
+      if (screen.firstElementChild !== message) screen.replaceChildren(message);
+      return;
+    }
     if (screen.firstElementChild !== message) return;
     const frame = document.createElement('iframe');
     const params = new URLSearchParams({ channel: twitchHandle, parent: location.hostname || 'localhost', muted: 'true' });
