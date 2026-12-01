@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="/">
+  <title>Page not found | ilyynina</title>
+  <meta name="description" content="This page could not be found on ilyynina.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="404">
+  <a class="skip-link" href="#main" data-skip>Skip to content</a>
+  <header class="site-header" data-header></header>
+
+  <main id="main">
+    <section class="page-head" data-emote-sprinkles="Scared Clown">
+      <div class="wrap">
+        <span class="kicker" data-kicker-emote="Scared">404 / Off air</span>
+        <h1><span class="chrome">Signal lost</span></h1>
+        <p>That page isn't on the channel. Head back home or jump into Nina's arcade.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="index.html">Back to home</a>
+          <a class="btn btn-ghost" href="play.html">Explore the arcade</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-footer></footer>
+
+  <script>
+    const skip = document.querySelector('[data-skip]');
+    if (skip) skip.href = location.pathname + location.search + '#main';
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -22,47 +22,56 @@ if (goalPanel) {
 }
 
 const card = document.querySelector('[data-live-card]');
-const screen = card.querySelector('[data-live-screen]');
-const message = screen.firstElementChild;
-const eyebrow = document.querySelector('[data-live-eyebrow]');
-const meta = card.querySelector('[data-live-meta]');
-function render(state, details = '') {
-  const isLive = state === 'live';
-  card.dataset.state = state;
-  card.querySelector('[data-live-pill]').textContent =
-    ({ live: 'Live', offline: 'Offline', unknown: 'Status unknown' })[state];
-  if (eyebrow) {
-    eyebrow.classList.toggle('is-live', isLive);
-    eyebrow.querySelector('[data-live-eyebrow-text]').textContent = isLive ? 'Live now on Twitch' : 'XSET Fortnite';
-  }
-  meta.hidden = !isLive || !details;
-  meta.textContent = details;
-  if (isLive) {
-    if (screen.firstElementChild !== message) return;
-    const frame = document.createElement('iframe');
-    const params = new URLSearchParams({ channel: twitchHandle, parent: location.hostname || 'localhost', muted: 'true' });
-    frame.src = 'https://player.twitch.tv/?' + params;
-    frame.title = twitchHandle + ' live on Twitch';
-    frame.allow = 'autoplay; fullscreen';
-    frame.allowFullscreen = true;
-    screen.replaceChildren(frame);
-  } else {
-    message.querySelector('[data-live-title]').textContent = live[state + 'Title'];
-    message.querySelector('[data-live-note]').textContent = live[state + 'Note'];
-    if (screen.firstElementChild !== message) screen.replaceChildren(message);
-  }
-}
-
-async function refresh() {
-  try {
-    const state = uptimeState(await info('uptime'));
-    render(state);
-    if (state === 'live') {
-      const results = await Promise.allSettled([info('game'), info('title')]);
-      render(state, results.filter(r => r.status === 'fulfilled').map(r => r.value).filter(Boolean).join(' · '));
+if (card) {
+  const screen = card.querySelector('[data-live-screen]');
+  const message = screen.firstElementChild;
+  const eyebrow = document.querySelector('[data-live-eyebrow]');
+  const meta = card.querySelector('[data-live-meta]');
+  function render(state, details = '') {
+    const isLive = state === 'live';
+    card.dataset.state = state;
+    card.querySelector('[data-live-pill]').textContent =
+      ({ live: 'Live', offline: 'Offline', unknown: 'Status unknown' })[state];
+    if (eyebrow) {
+      eyebrow.classList.toggle('is-live', isLive);
+      eyebrow.querySelector('[data-live-eyebrow-text]').textContent = isLive ? 'Live now on Twitch' : 'XSET Fortnite';
     }
-  } catch { render('unknown'); }
-  setTimeout(refresh, 90000);
+    meta.hidden = !isLive || !details;
+    meta.textContent = details;
+    if (isLive) {
+      if (screen.firstElementChild !== message) return;
+      const frame = document.createElement('iframe');
+      const params = new URLSearchParams({ channel: twitchHandle, parent: location.hostname || 'localhost', muted: 'true' });
+      frame.src = 'https://player.twitch.tv/?' + params;
+      frame.title = twitchHandle + ' live on Twitch';
+      frame.allow = 'autoplay; fullscreen';
+      frame.allowFullscreen = true;
+      screen.replaceChildren(frame);
+    } else {
+      message.querySelector('[data-live-title]').textContent = live[state + 'Title'];
+      message.querySelector('[data-live-note]').textContent = live[state + 'Note'];
+      if (screen.firstElementChild !== message) screen.replaceChildren(message);
+    }
+  }
+
+  let timer;
+  async function refresh() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    try {
+      const state = uptimeState(await info('uptime'));
+      render(state);
+      if (state === 'live') {
+        const results = await Promise.allSettled([info('game'), info('title')]);
+        render(state, results.filter(r => r.status === 'fulfilled').map(r => r.value).filter(Boolean).join(' · '));
+      }
+    } catch { render('unknown'); }
+    timer = setTimeout(refresh, 90000);
+  }
+  if (live.status === 'auto') {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    refresh();
+  } else {
+    render(live.status === true ? 'live' : 'offline');
+  }
 }
-if (live.status === 'auto') refresh();
-else render(live.status === true ? 'live' : 'offline');

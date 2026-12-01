@@ -86,7 +86,8 @@ function startRanked(run) {
   ranked = {run, recorder:createRaidRecorder()};
   text(ui.message, 'Ranked game ready. Launch your first ball.');
   paint();
-  action.focus();
+  cabinet.scrollIntoView({behavior:'smooth', block:'nearest'});
+  action.focus({preventScroll:true});
 }
 function doPause() {
   if (game.phase !== 'playing') return;
@@ -113,7 +114,10 @@ function update(now) {
   else {
     clearInputs();
     saveScore();
-    if (ranked && game.phase === 'over') ranks.finish(ranked.run, ranked.recorder.history);
+    if (ranked && game.phase === 'over') {
+      text(ui.message, 'Game over · check standings below.');
+      ranks.finish(ranked.run, ranked.recorder.history);
+    }
     action.focus({preventScroll:true});
   }
   paint();
@@ -182,7 +186,7 @@ if (draw) {
   });
   window.addEventListener('keyup',e=>liftSource(e.code));
   cabinet.addEventListener('focusout',e=>{
-    if(e.relatedTarget && !cabinet.contains(e.relatedTarget)) doPause();
+    if(e.relatedTarget && !cabinet.contains(e.relatedTarget) && e.relatedTarget !== sound) doPause();
   });
   sound.addEventListener('click',async()=>{
     const enabled=sound.getAttribute('aria-pressed')!=='true';

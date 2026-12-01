@@ -19,10 +19,10 @@ async function api(game, action, data, period) {
 function rankRow(row) {
   const item = document.createElement('li');
   const place = document.createElement('span');
-  const player = document.createElement('a');
+  const player = document.createElement(row.login ? 'a' : 'span');
   const points = document.createElement('strong');
   place.textContent = '#' + row.rank;
-  player.href = 'https://www.twitch.tv/' + encodeURIComponent(row.login);
+  if (row.login) player.href = 'https://www.twitch.tv/' + encodeURIComponent(row.login);
   player.textContent = row.name;
   points.textContent = formatPoints(row.score) + ' pts';
   item.append(place, player, points);
@@ -142,12 +142,19 @@ export function arcadeLeaderboard({game, version, title, onStart, resultText, on
   byId('refresh-board').addEventListener('click', refresh);
   byId('period').addEventListener('change', refresh);
   const outcome = new URLSearchParams(location.search).get('signin');
-  if (outcome) byId('submission').textContent = outcome === 'cancelled'
-    ? 'Twitch sign-in cancelled.' : 'Twitch sign-in did not complete. Try again.';
+  if (outcome) {
+    byId('submission').textContent = outcome === 'cancelled'
+      ? 'Twitch sign-in cancelled.'
+      : outcome === 'unavailable'
+        ? 'Twitch sign-in is currently unavailable.'
+        : 'Twitch sign-in did not complete. Try again.';
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
   refresh();
 
   return {
     startRanked,
+    isSignedIn: () => Boolean(user),
     finish(run, history) {
       remember(run.player, {ticket: run.ticket, history});
       playing = false;

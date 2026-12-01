@@ -7,10 +7,22 @@ import callback from '../api/auth/callback.js';
 const root = new URL('../', import.meta.url);
 const port = Number(process.env.PORT || 4175);
 process.env.ARCADE_ORIGIN ||= 'http://localhost:' + port;
-const types = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript',
-  '.svg':'image/svg+xml', '.ico':'image/x-icon', '.png':'image/png', '.jpg':'image/jpeg',
-  '.webp':'image/webp', '.avif':'image/avif', '.woff2':'font/woff2'};
+const types = {'.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
+  '.mjs':'text/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.svg':'image/svg+xml',
+  '.ico':'image/x-icon', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif',
+  '.woff2':'font/woff2'};
 const pages = new Set(['index', 'about', 'emotes', 'patch-bay', 'play', 'raid-relay', 'setup', 'watch']);
+
+async function sendNotFound(res, pathname) {
+  if (!/\.\w+$/.test(pathname) || pathname.endsWith('.html')) {
+    try {
+      const html = await readFile(new URL('404.html', root));
+      res.writeHead(404, {'Content-Type': types['.html']}).end(html);
+      return;
+    } catch { /* Fall through to plain 404 when 404.html is unavailable. */ }
+  }
+  res.writeHead(404).end();
+}
 
 createServer(async (req, res) => {
   try {
@@ -30,14 +42,18 @@ createServer(async (req, res) => {
       }
       return await (url.pathname === '/api/arcade' ? arcade : callback)(req, res);
     }
+    if (url.pathname === '/links') {
+      res.writeHead(308, { Location: '/links/' }).end();
+      return;
+    }
     let file = url.pathname.slice(1) || 'index.html';
-    if (file === 'links' || file === 'links/') file = 'links/index.html';
+    if (file === 'links/') file = 'links/index.html';
     if (pages.has(file)) file += '.html';
     const publicFile = pages.has(file.replace(/\.html$/, '')) || file === 'links/index.html'
-      || ['apple-touch-icon.png','favicon.svg','favicon.ico'].includes(file)
+      || ['apple-touch-icon.png','favicon.svg','favicon.ico','robots.txt'].includes(file)
       || /^(?:css|assets|js)\/[\w.\/-]+$/.test(file);
     if (!publicFile || file.split('/').some(part => part.startsWith('.'))) {
-      res.writeHead(404).end(); return;
+      await sendNotFound(res, url.pathname); return;
     }
     const data = await readFile(new URL(file, root));
     res.writeHead(200, {'Content-Type': types[extname(file)] || 'application/octet-stream'}).end(data);

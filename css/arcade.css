@@ -31,6 +31,7 @@ body[data-page="play"] {
 .machine-controls button,.sound { min-height:44px; border-radius:7px; font:700 .9rem var(--body); }
 .machine-controls button { border:1px solid #52665f; }
 .flip { background:#293730; color:#d6f3e2; user-select:none; -webkit-user-select:none; touch-action:none; }
+.flip:hover:not(:disabled) { background:#33463d; }
 .flip.is-held { background:#a7f4d0; color:#132b23; }
 .flip:disabled { background:#26302e; border-color:#47534d; color:#aebcb3; cursor:default; }
 #action { color:#19132a; background:#c6adff; border-color:#e0cfff; }
@@ -52,6 +53,8 @@ body[data-page="play"] {
 .control-title + p { font-size:1rem; }
 .console kbd { font:1em var(--mono); color:#eff8ef; }
 .sound { padding:.35rem .8rem; margin-top:.6rem; color:#d7e4dd; background:#192427; border:1px solid #455452; }
+.sound:hover:not(:disabled) { background:#223135; border-color:#78928d; }
+.sound:disabled { opacity:.5; cursor:not-allowed; }
 @media(max-width:690px){
   .arcade { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; grid-template-areas:"heading" "machine" "console"; gap:.85rem; max-width:500px; padding-top:.7rem; }
   .arcade-heading { padding:0; }

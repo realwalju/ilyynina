@@ -43,7 +43,7 @@
     el.innerHTML =
       '<div class="wrap footer-inner">' +
         '<span class="brand-chrome">NINA</span>' +
-        '<p>&copy; ' + new Date().getFullYear() + ' ilyynina. Prototype - not yet official.</p>' +
+        '<p>&copy; ' + new Date().getFullYear() + ' ilyynina.</p>' +
         // Her "hi hi hi hi hi hi hi hi hi hi" stream title, as a button.
         '<button class="hi-btn" type="button" data-hi>hi hi hi hi hi</button>' +
         '<p class="footer-credit">Built by WalJu</p>' +
@@ -91,7 +91,8 @@
       img.src = 'assets/photos/nina-portrait.jpg';
       img.alt = 'Nina';
     } else if (img.alt === '' && img.src.includes('/emoticons/')) {
-      img.style.visibility = 'hidden';
+      if (img.closest('.emote-rail, .emote-grid')) img.style.visibility = 'hidden';
+      else img.hidden = true;
     }
   }, true);
   on('[data-tagline]', (el) => { el.textContent = S.tagline; });
@@ -210,7 +211,10 @@
     btn.addEventListener('click', () => {
       const settings = S.settings.map(([label, value]) => label + ': ' + value).join('\n');
       copy(settings, (ok) => {
-        $('[data-settings-status]').textContent = ok ? 'Settings copied.' : 'Clipboard unavailable. Select the settings below to copy them.';
+        const status = $('[data-settings-status]');
+        status.textContent = ok ? 'Settings copied.' : 'Clipboard unavailable. Select the settings below to copy them.';
+        clearTimeout(status._t);
+        status._t = setTimeout(() => { status.textContent = ''; }, 2400);
       });
     });
   });

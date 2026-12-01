@@ -64,7 +64,7 @@ async function board(user,day,period,latest) {
   return {...standings(rows,points,rank),circuitVersion};
 }
 function standings(rows,points,rank) {
-  return {rows:rows.map(([profile,score,place]) => ({...JSON.parse(profile),score:Number(score),rank:place})),
+  return {rows:rows.map(([profile,score,place]) => ({...(profile ? JSON.parse(profile) : {login:'',name:'Player'}),score:Number(score),rank:place})),
     mine:rank ? {rank,score:Number(points)} : null};
 }
 

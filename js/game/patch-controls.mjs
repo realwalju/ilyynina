@@ -29,16 +29,16 @@ const ranks = leaderboard(run => {
   guestDay = null;
   panels = dailyPanels(run.day, run.version ?? 1);
   history = panels.map(() => []);
-  startCircuit('Ranked daily circuit · ' + run.day);
+  startCircuit('Ranked daily circuit · ' + run.day, true);
 }, (day, version) => {
   ranked = null;
   guestDay = day;
   panels = dailyPanels(day, version);
-  startCircuit('Daily practice · ' + day);
+  startCircuit('Daily practice · ' + day, true);
 });
 let sockets, buttons, moves, connected;
 
-function startCircuit(mode) {
+function startCircuit(mode, scroll = false) {
   stage = 0;
   banked = 0;
   panelTurns = [];
@@ -50,6 +50,7 @@ function startCircuit(mode) {
   byId('mode').textContent = mode;
   showPracticeBest();
   openPanel(true);
+  if (scroll) byId('game-rack').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function finishCircuit() {
@@ -83,7 +84,9 @@ function finishCircuit() {
     byId('practice-best').hidden = true;
     byId('result-personal').textContent = 'Practice best on this device · ' + practiceBest.toLocaleString() + ' pts';
   } else if (guestDay) {
-    byId('result-personal').textContent = 'Daily practice complete. Sign in with Twitch to play for a rank.';
+    byId('result-personal').textContent = ranks.isSignedIn()
+      ? 'Daily practice complete. Start a daily circuit below to post a ranked score.'
+      : 'Daily practice complete. Sign in with Twitch to play for a rank.';
   }
 }
 
@@ -185,7 +188,7 @@ function logAction(cell) {
   if (history[stage].length === MAX_ACTIONS) {
     ranked = null;
     byId('mode').textContent = 'Practice · ranked turn limit reached';
-    ranks.abandon();
+    ranks.abandon('This run reached the ranked turn limit. You can finish in practice.');
   } else history[stage].push(cell);
 }
 
