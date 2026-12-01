@@ -34,6 +34,12 @@ window.SITE = {
     offlineNote: 'She streams full time - follow on Twitch, or join the Discord where she posts when she goes live.',
     unknownTitle: "Can't tell if Nina is live right now.",
     unknownNote: 'The channel itself always knows - the link below goes straight there.',
+    fileNote: 'Previewing from disk (file://) - run a local server to load Twitch embeds.',
+  },
+
+  /* --- Footer ------------------------------------------------------------ */
+  footer: {
+    credit: 'Built by WalJu',
   },
 
   /* --- Ticker under the hero --------------------------------------------- */
@@ -152,6 +158,7 @@ window.SITE = {
   /* --- Gear + settings (Setup page) ----------------------------------------
      From prosettings.net (updated 2026-05-18) and setup.gg (2026-10-27).
                                                                     CONFIRM */
+  setupMeta: 'Settings & gear checked Oct 2026',
   gear: [
     ['Mouse', 'Razer Viper V4 Pro', 'White'],
     ['Keyboard', 'Wooting 60HE+', '60%, analog'],
@@ -204,10 +211,15 @@ window.SITE = {
     },
   ],
 
-  /* --- About: her own Twitch panel, lightly tidied. ---------------------- */
+  /* --- About: short version for Home, expanded story for About page. ----- */
   about: [
     "My name is Nina! I'm born and raised in Colorado. I've been playing Fortnite since Chapter 1 Season 3, but I've been gaming since 2016.",
     "I stream full time, chasing content creation and a dream - and I go to college on the side, majoring in accounting.",
+  ],
+  aboutFull: [
+    "My name is Nina! I'm born and raised in Colorado. I've been gaming since 2016 and dropped into Fortnite back in Chapter 1 Season 3.",
+    "I joined Limit Esports in late 2023, signed with XSET in October 2024, and went on to win The Milk Cup 2025 LAN with Vader at TwitchCon San Diego while taking season MVP.",
+    "Between tournaments, cash cups and late-night Reload or GTA streams, I stream full time and go to college on the side majoring in accounting.",
   ],
   facts: [
     { k: 'Home',     v: 'Colorado, USA' },

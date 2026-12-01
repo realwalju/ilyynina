@@ -12,16 +12,47 @@
 
   const allEmotes = S.emotes.concat(S.emotesExtra || []);
   const emoteById = Object.fromEntries(allEmotes);
-  const emoteUrl = (name, format = 'default') =>
-    'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_' + emoteById[name] + '/' + format + '/dark/3.0';
+  const emoteUrl = (name, format = 'default') => {
+    const id = emoteById[name];
+    return id ? 'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_' + id + '/' + format + '/dark/3.0' : '';
+  };
   // Twitch embeds refuse to load unless told which host they are framed on.
   const parent = () => location.hostname || 'localhost';
   const TWITCH = 'https://www.twitch.tv/' + S.twitchHandle;
   const PLAY = '<span class="clip-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>';
 
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      done(ok);
+    } catch {
+      done(false);
+    }
+  }
   function copy(text, done) {
-    if (!navigator.clipboard) return done(false);
-    navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true), () => fallbackCopy(text, done));
+      return;
+    }
+    fallbackCopy(text, done);
+  }
+  function flash(el, text, reset, delay) {
+    if (!el) return;
+    clearTimeout(el._t);
+    el.textContent = text;
+    if (reset === null) {
+      el.classList.add('is-on');
+      el._t = setTimeout(() => el.classList.remove('is-on'), delay || 2200);
+      return;
+    }
+    el._t = setTimeout(() => { el.textContent = reset; }, delay || 2200);
   }
 
   /* --- Header + footer: one copy here instead of one per page. ------------ */
@@ -40,13 +71,15 @@
       '</div>';
   });
   on('[data-footer]', (el) => {
+    const note = S.footer && S.footer.note;
+    const credit = (S.footer && S.footer.credit) || 'Built by WalJu';
     el.innerHTML =
       '<div class="wrap footer-inner">' +
         '<span class="brand-chrome">NINA</span>' +
-        '<p>&copy; ' + new Date().getFullYear() + ' ilyynina.</p>' +
+        '<p>&copy; ' + new Date().getFullYear() + ' ' + esc(S.handle) + '.' + (note ? ' ' + esc(note) : '') + '</p>' +
         // Her "hi hi hi hi hi hi hi hi hi hi" stream title, as a button.
         '<button class="hi-btn" type="button" data-hi>hi hi hi hi hi</button>' +
-        '<p class="footer-credit">Built by WalJu</p>' +
+        '<p class="footer-credit">' + esc(credit) + '</p>' +
       '</div>';
     $('[data-hi]', el).addEventListener('click', () => rain(['Hi', 'Wave', 'Howdy']));
   });
@@ -97,8 +130,10 @@
   }, true);
   on('[data-tagline]', (el) => { el.textContent = S.tagline; });
   on('[data-avatar]', (el) => { el.src = S.avatar; });
+  $$('[data-twitch-link]').forEach((a) => { a.href = TWITCH; });
   $$('[data-emote-img]').forEach((img) => {
-    img.src = emoteUrl(img.dataset.emoteImg, img.hasAttribute('data-emote-static') ? 'static' : 'default');
+    const src = emoteUrl(img.dataset.emoteImg, img.hasAttribute('data-emote-static') ? 'static' : 'default');
+    if (src) img.src = src;
   });
   $$('[data-code]').forEach((el) => { el.textContent = S.creatorCode; });
 
@@ -164,7 +199,10 @@
       '</li>').join('');
   });
 
-  on('[data-about]', (el) => { el.innerHTML = S.about.map((p) => '<p>' + esc(p) + '</p>').join(''); });
+  $$('[data-about]').forEach((el) => {
+    const list = el.dataset.about === 'full' && S.aboutFull ? S.aboutFull : S.about;
+    el.innerHTML = list.map((p) => '<p>' + esc(p) + '</p>').join('');
+  });
   on('[data-facts]', (el) => {
     el.innerHTML = S.facts.map((f) => '<div><dt>' + esc(f.k) + '</dt><dd>' + esc(f.v) + '</dd></div>').join('');
   });
@@ -198,24 +236,23 @@
       const btn = e.target.closest('[data-cmd]');
       if (!btn) return;
       const c = S.commands[btn.dataset.cmd];
-      copy(c.copy, (ok) => {
-        const span = $('span', btn);
-        span.textContent = ok ? 'copied!' : c.hint;
-        setTimeout(() => { span.textContent = c.hint; }, 1800);
-      });
+      copy(c.copy, (ok) => flash($('span', btn), ok ? 'copied!' : c.hint, c.hint, 1800));
     });
   });
 
   /* --- Setup page --------------------------------------------------------- */
+  on('[data-setup-meta]', (el) => {
+    if (S.setupMeta) el.textContent = S.setupMeta;
+  });
   on('[data-copy-settings]', (btn) => {
     btn.addEventListener('click', () => {
       const settings = S.settings.map(([label, value]) => label + ': ' + value).join('\n');
-      copy(settings, (ok) => {
-        const status = $('[data-settings-status]');
-        status.textContent = ok ? 'Settings copied.' : 'Clipboard unavailable. Select the settings below to copy them.';
-        clearTimeout(status._t);
-        status._t = setTimeout(() => { status.textContent = ''; }, 2400);
-      });
+      copy(settings, (ok) => flash(
+        $('[data-settings-status]'),
+        ok ? 'Settings copied.' : 'Clipboard unavailable. Select the settings below to copy them.',
+        '',
+        2400
+      ));
     });
   });
   on('[data-settings]', (el) => {
@@ -268,39 +305,51 @@
   });
   on('[data-contact-label]', (el) => { el.textContent = S.contact.label; });
   on('[data-contact-link]', (el) => { el.href = 'mailto:' + S.contact.email; el.textContent = S.contact.email; });
+  on('[data-copy-email]', (btn) => {
+    btn.addEventListener('click', () => {
+      const status = $('[data-email-status]');
+      copy(S.contact.email, (ok) => flash(status, ok ? 'Copied ' + S.contact.email : S.contact.email, '', 2400));
+    });
+  });
 
   /* --- Creator code ------------------------------------------------------- */
   on('[data-copy-code]', (btn) => {
     btn.addEventListener('click', () => {
       const status = $('[data-copy-status]');
-      copy(S.creatorCode, (ok) => {
-        status.textContent = ok ? 'Copied - use it in the Item Shop' : 'Code: ' + S.creatorCode;
-        setTimeout(() => { status.textContent = ''; }, 2400);
-      });
+      copy(S.creatorCode, (ok) => flash(status, ok ? 'Copied - use it in the Item Shop' : 'Code: ' + S.creatorCode, '', 2400));
     });
   });
 
   /* --- Clips + streams: a facade each, swapped for the player on click. --- */
+  let activeMedia = null;
   function mountFrame(btn, src) {
+    if (activeMedia && activeMedia.frame.isConnected) {
+      activeMedia.frame.replaceWith(activeMedia.btn);
+    }
     const frame = document.createElement('iframe');
     frame.src = src;
     frame.allow = 'autoplay; fullscreen';
     frame.allowFullscreen = true;
     frame.title = btn.getAttribute('aria-label');
     frame.className = 'clip-frame';
+    frame.tabIndex = -1;
     btn.replaceWith(frame);
+    frame.focus({ preventScroll: true });
+    activeMedia = { btn, frame };
   }
   on('[data-clips]', (grid) => {
     const list = S.clips.slice(0, Number(grid.dataset.limit) || S.clips.length);
     grid.innerHTML = list.map((c, i) =>
       '<li class="clip">' +
         '<button class="clip-facade" type="button" data-slug="' + esc(c.slug) + '" aria-label="Play clip: ' + esc(c.title) + '">' +
+          (c.thumb ? '<img src="' + esc(c.thumb) + '" alt="" loading="lazy" width="640" height="360">' : '') +
           '<span class="clip-no">CLIP ' + String(i + 1).padStart(2, '0') + '</span>' +
           '<span class="clip-title">' + esc(c.title) + '</span>' + PLAY +
         '</button>' +
         '<p class="clip-meta">' + esc(c.meta) + ' &middot; <a href="https://clips.twitch.tv/' +
           encodeURIComponent(c.slug) + '" target="_blank" rel="noopener noreferrer">Open clip on Twitch</a></p>' +
       '</li>').join('');
+    grid.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
     grid.addEventListener('click', (e) => {
       const btn = e.target.closest('.clip-facade');
       if (btn) mountFrame(btn, 'https://clips.twitch.tv/embed?clip=' + encodeURIComponent(btn.dataset.slug) +
@@ -311,7 +360,7 @@
     grid.innerHTML = S.streams.map((v) =>
       '<li class="clip">' +
         '<button class="clip-facade vod-facade" type="button" data-vod="' + esc(v.id) + '" aria-label="Play stream: ' + esc(v.title) + '">' +
-          '<img src="https://static-cdn.jtvnw.net/cf_vods/' + esc(v.thumb) + '//thumb/thumb0-640x360.jpg" alt="" loading="lazy" width="640" height="360">' +
+          '<img src="https://static-cdn.jtvnw.net/cf_vods/' + esc(v.thumb) + '/thumb/thumb0-640x360.jpg" alt="" loading="lazy" width="640" height="360">' +
           '<span class="vod-length">' + esc(v.length) + '</span>' + PLAY +
         '</button>' +
         '<h3 class="vod-title">' + esc(v.title) + '</h3>' +
@@ -336,14 +385,16 @@
     rail.innerHTML = items + items.replace(/<li>/g, '<li aria-hidden="true">').replace(/<button /g, '<button tabindex="-1" ');
     rail.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
-      if (btn) burst(btn.dataset.emote, btn.getBoundingClientRect());
+      if (!btn) return;
+      burst(btn.dataset.emote, btn.getBoundingClientRect());
+      if (e.detail > 0) btn.blur();
     });
   });
 
   /* --- Emote grid (Emotes page): click copies the chat token. ------------- */
   on('[data-emote-grid]', (grid) => {
     grid.innerHTML = allEmotes.map((e) =>
-      '<li><button type="button" data-emote="' + esc(e[0]) + '">' +
+      '<li><button type="button" data-emote="' + esc(e[0]) + '" aria-label="Copy emote ilyyni' + esc(e[0]) + '">' +
         '<img src="' + emoteUrl(e[0]) + '" width="112" height="112" alt="" loading="lazy">' +
         '<span>ilyyni' + esc(e[0]) + '</span>' +
       '</button></li>').join('');
@@ -365,13 +416,7 @@
       if (!btn) return;
       const token = 'ilyyni' + btn.dataset.emote;
       burst(btn.dataset.emote, btn.getBoundingClientRect());
-      copy(token, (ok) => {
-        const status = $('[data-emote-status]');
-        status.textContent = ok ? token + ' copied - go spam it' : token;
-        status.classList.add('is-on');
-        clearTimeout(status._t);
-        status._t = setTimeout(() => status.classList.remove('is-on'), 2200);
-      });
+      copy(token, (ok) => flash($('[data-emote-status]'), ok ? token + ' copied - go spam it' : token, null, 2200));
     });
   });
 })();
