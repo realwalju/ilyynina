@@ -9,9 +9,10 @@
 .choice-copy { flex:1; display:flex; flex-direction:column; align-items:start; padding:clamp(1.25rem,3vw,1.75rem); }
 .choice-copy h2 { font:400 clamp(1.9rem,4vw,3.1rem)/1.05 var(--display); text-transform:uppercase; }
 .choice-copy p { color:var(--text-muted); line-height:1.6; margin:.65rem 0 1.25rem; }
-.choice-copy span { margin-top:auto; padding:.45rem .85rem; border-radius:6px; background:var(--mint); color:#13251f; font-weight:800; }
+.choice-copy span { margin-top:auto; padding:.5rem .9rem; border-radius:6px; background:var(--mint); color:#13251f; font-weight:800; transition:filter .15s ease; }
 .pinball-choice .choice-copy span { background:#ffce86; }
 .game-choice:hover,.game-choice:focus-visible { border-color:var(--mint); }
+.game-choice:hover .choice-copy span { filter:brightness(1.08); }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
   .game-choice { transition:transform .18s; }
   .game-choice:hover { transform:translateY(-4px); }

@@ -379,8 +379,8 @@
   /* --- Emote rail (home): the list twice, so the loop has no seam. -------- */
   on('[data-emotes]', (rail) => {
     const items = S.emotes.map((e) =>
-      '<li><button type="button" data-emote="' + esc(e[0]) + '" title="ilyyni' + esc(e[0]) + '">' +
-        '<img src="' + emoteUrl(e[0]) + '" width="112" height="112" alt="ilyyni' + esc(e[0]) + '" loading="lazy">' +
+      '<li><button type="button" data-emote="' + esc(e[0]) + '" title="ilyyni' + esc(e[0]) + '" aria-label="ilyyni' + esc(e[0]) + '">' +
+        '<img src="' + emoteUrl(e[0]) + '" width="112" height="112" alt="" loading="lazy">' +
       '</button></li>').join('');
     rail.innerHTML = items + items.replace(/<li>/g, '<li aria-hidden="true">').replace(/<button /g, '<button tabindex="-1" ');
     rail.addEventListener('click', (e) => {

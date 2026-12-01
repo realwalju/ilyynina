@@ -11,7 +11,7 @@ body[data-page="play"] {
 .arcade-heading h1 { font:italic 400 clamp(3.8rem,7.6vw,7rem)/1.02 var(--display); text-transform:uppercase; letter-spacing:-.035em; margin:.5rem 0; }
 .arcade-heading h1 em { display:block; color:#c3afff; font-style:inherit; }
 .intro { color:#dce4de; font-size:1.1rem; }
-.next-game { display:inline-block; color:#c8b9fc; font-weight:700; font-size:.95rem; margin-top:.45rem; text-underline-offset:.25em; }
+.next-game { display:inline-block; color:#c8b9fc; font-weight:700; font-size:.95rem; margin-top:.5rem; padding-block:.2rem; text-underline-offset:.25em; }
 .machine {
   grid-area:machine; justify-self:center; width:min(100%,max(244px,calc((100svh - 206px) * .6977)),456px);
   background:#161f25; border:2px solid #6b817f; border-radius:16px; overflow:clip;
@@ -38,7 +38,7 @@ body[data-page="play"] {
 #action:hover { background:#dbcaff; }
 .console { grid-area:console; }
 .console h2 { font:400 1.4rem var(--display); text-transform:uppercase; letter-spacing:.035em; margin-bottom:.4rem; }
-.console p { color:#d0dcd6; }
+.console p { color:#dbe6df; line-height:1.55; }
 .console p strong { font:700 .92em var(--mono); color:#a6f3ce; }
 .lamp-bank { display:flex; align-items:center; gap:.6rem; margin:1rem 0 .65rem; }
 .lamp-bank li { --lamp:#a4f5ce; display:flex; gap:.6rem; align-items:center; justify-content:center; min-width:3.65rem; padding:.32rem .6rem; background:#172226; border:1px solid #3e4c50; border-radius:7px; color:#afbcba; font:bold .92rem var(--mono); }
@@ -50,6 +50,7 @@ body[data-page="play"] {
 .console .transmission { font:500 .88rem/1.4 var(--mono); color:#ffcc98; min-height:2.6em; }
 .game-records { display:flex; gap:clamp(1rem,4vw,3.5rem); border-block:1px solid #364145; padding:.8rem 0; margin:.3rem 0 1.1rem; }
 .game-records dd { font:700 1.1rem var(--mono); color:#edf1e6; margin-top:.25rem; }
+.control-title { margin-top:1.1rem; }
 .control-title + p { font-size:1rem; }
 .console kbd { font:1em var(--mono); color:#eff8ef; }
 .sound { padding:.35rem .8rem; margin-top:.6rem; color:#d7e4dd; background:#192427; border:1px solid #455452; }
