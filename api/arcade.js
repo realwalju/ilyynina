@@ -1,5 +1,5 @@
 'use strict';
-const {randomBytes} = require('node:crypto');
+const {randomBytes,randomInt} = require('node:crypto');
 const a = require('./_lib/arcade');
 const rankings = require('./_lib/rankings');
 const methods = { board:'GET', login:'GET', logout:'POST', start:'POST', finish:'POST' };
@@ -45,31 +45,40 @@ module.exports = a.handler(async (req,res) => {
   const {CIRCUIT_VERSION,replayScore} = await import('../js/game/patch-score.mjs');
   if (action === 'start') {
     const version = await rankings.circuitVersion(day,CIRCUIT_VERSION);
-    if (version > (req.body?.maxVersion ?? 1) || version > CIRCUIT_VERSION) throw new a.HttpError(409,'update_required');
+    const maxVersion = req.body?.maxVersion ?? 1;
+    if (!Number.isInteger(maxVersion) || version > maxVersion || version > CIRCUIT_VERSION) throw new a.HttpError(409,'update_required');
     const run = {day,player:user.id,version};
     return a.json(res,200,{...run,ticket:a.signed('patch-v1',run,2*3600000)});
   }
   const {ticket,history} = req.body || {};
-  const run = a.verify('patch-v1',ticket);
-  if (!run || run.player !== user.id) throw new a.HttpError(403,'expired_run');
+  const run = ownRun('patch-v1',ticket,user);
   const score = replayScore(run.day,history,run.version ?? 1);
   if (score === null) throw new a.HttpError(400,'invalid_run');
   const result = await rankings.record(user,run.day,score);
   a.json(res,200,{...result,score,day:run.day,today:day});
 });
 
+// A run started on another account stays valid, so the client can keep the
+// replay and submit it after that player signs back in.
+function ownRun(type,ticket,user) {
+  const run = a.verify(type,ticket);
+  if (!run) throw new a.HttpError(403,'expired_run');
+  if (run.player !== user.id) throw new a.HttpError(403,'wrong_account');
+  return run;
+}
+
 async function rankedPinball(req,res,user,day,action) {
   const {RAID_VERSION,replayRaidScore} = await import('../js/game/raid-score.mjs');
   if (action === 'start') {
     const maxVersion = req.body?.maxVersion ?? 1;
     if (!Number.isInteger(maxVersion) || maxVersion < RAID_VERSION) throw new a.HttpError(409,'update_required');
-    const run = {day,player:user.id,version:RAID_VERSION};
+    // The seed varies the plunger, so a replay only scores on the game it was played on.
+    const run = {day,player:user.id,version:RAID_VERSION,seed:randomInt(2**32)};
     return a.json(res,200,{...run,ticket:a.signed('raid-v1',run,2*3600000)});
   }
   const {ticket,history} = req.body || {};
-  const run = a.verify('raid-v1',ticket);
-  if (!run || run.player !== user.id) throw new a.HttpError(403,'expired_run');
-  const score = replayRaidScore(history,run.version);
+  const run = ownRun('raid-v1',ticket,user);
+  const score = replayRaidScore(history,run.version,run.seed);
   if (score === null) throw new a.HttpError(400,'invalid_run');
   const result = await rankings.recordRaid(user,run.day,score);
   return a.json(res,200,{...result,score,day:run.day,today:day});

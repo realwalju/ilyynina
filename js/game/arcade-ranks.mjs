@@ -12,7 +12,10 @@ async function api(game, action, data, period) {
     options.body = JSON.stringify(data);
   }
   const response = await fetch('/api/arcade?' + params, options);
-  if (!response.ok) throw Object.assign(new Error('Arcade request failed'), {status: response.status});
+  if (!response.ok) {
+    const {error} = await response.json().catch(() => ({}));
+    throw Object.assign(new Error('Arcade request failed'), {status: response.status, code: error});
+  }
   return response.json();
 }
 
@@ -101,7 +104,9 @@ export function arcadeLeaderboard({game, version, title, onStart, resultText, on
       byId('submission').textContent = summary;
       byId('rank-target').textContent = target;
     } catch (err) {
-      if (err.status === 403 || err.status === 400) {
+      if (err.code === 'wrong_account') {
+        byId('submission').textContent = 'This run was started on a different Twitch account. Sign back in with that account in this tab to submit it.';
+      } else if (err.status === 403 || err.status === 400) {
         remember(player, null);
         byId('submission').textContent = 'This run could not be ranked. Start a new ranked game.';
       } else {

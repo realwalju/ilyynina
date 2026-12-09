@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff"/>
-      <stop offset=".4" stop-color="#b3bcb9"/>
-      <stop offset=".5" stop-color="#f6f9f8"/>
-      <stop offset="1" stop-color="#8a9491"/>
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".26" stop-color="#e3e9e7"/>
+      <stop offset=".49" stop-color="#8a9491"/>
+      <stop offset=".53" stop-color="#f6f9f8"/>
+      <stop offset=".76" stop-color="#b3bcb9"/>
+      <stop offset="1" stop-color="#5c6562"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="62" height="62" rx="14" fill="#0a0b0c" stroke="#b0ffde" stroke-width="2"/>
-  <path d="M16 48V16H24L40 35V16H48V48H40L24 29V48Z" fill="url(#chrome)"/>
-  <path d="M20 55H44" fill="none" stroke="#b0ffde" stroke-width="3" stroke-linecap="round"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14" fill="#0a0b0c" stroke="#b0ffde" stroke-width="2.5"/>
+  <path d="M32 53C29.6 51.2 10 38.6 10 24.6 10 17.1 15.6 11.5 22.6 11.5 26.9 11.5 30.3 13.8 32 17.2 33.7 13.8 37.1 11.5 41.4 11.5 48.4 11.5 54 17.1 54 24.6 54 38.6 34.4 51.2 32 53Z" fill="url(#chrome)" stroke="#0a0b0c" stroke-width="1"/>
+  <path d="M47.5 8.5 49.1 12.9 53.5 14.5 49.1 16.1 47.5 20.5 45.9 16.1 41.5 14.5 45.9 12.9Z" fill="#b0ffde" stroke="#0a0b0c" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>

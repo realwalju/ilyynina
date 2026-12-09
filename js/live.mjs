@@ -6,13 +6,17 @@ const goalPanel = document.querySelector('[data-goal]');
 if (goalPanel) {
   function paint(count) {
     const track = goalPanel.querySelector('.goal-track');
-    const value = Math.min(count, goal.target);
+    // Once the configured goal is passed, aim at the next thousand instead
+    // of showing a full bar that reads past its own target.
+    const goalTarget = count < goal.target ? goal.target : (Math.floor(count / 1000) + 1) * 1000;
+    const value = Math.min(count, goalTarget);
     const current = count.toLocaleString('en-US');
-    const target = goal.target.toLocaleString('en-US');
-    goalPanel.querySelector('[data-goal-label]').textContent = goal.label;
+    const target = goalTarget.toLocaleString('en-US');
+    goalPanel.querySelector('[data-goal-label]').textContent =
+      goalTarget === goal.target ? goal.label : 'Road to ' + goalTarget / 1000 + 'K followers';
     goalPanel.querySelector('[data-goal-count]').textContent = current + ' / ' + target;
-    goalPanel.querySelector('[data-goal-bar]').style.width = (100 * value / goal.target) + '%';
-    track.setAttribute('aria-valuemax', goal.target);
+    goalPanel.querySelector('[data-goal-bar]').style.width = (100 * value / goalTarget) + '%';
+    track.setAttribute('aria-valuemax', goalTarget);
     track.setAttribute('aria-valuenow', value);
     track.setAttribute('aria-valuetext', current + ' of ' + target + ' followers');
   }

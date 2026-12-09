@@ -60,8 +60,14 @@ test('Raid Relay uses the shared Twitch login and records only completed pinball
   assert.deepEqual(reads,['ilyynina:{raid-v1}:day:'+board.body.day,'ilyynina:{raid-v1}:best']);
   assert.equal((await call('start',{method:'POST'})).status,401);
   assert.equal((await call('start',{method:'POST',cookie,body:{maxVersion:0}})).status,409);
-  const {body:run} = await call('start',{method:'POST',cookie,body:{maxVersion:1}});
-  assert.deepEqual(auth.verify('raid-v1',run.ticket),{day:run.day,player:player.id,version:1});
+  // Version 1 clients must reload to get seeded plungers.
+  assert.equal((await call('start',{method:'POST',cookie,body:{maxVersion:1}})).status,409);
+  const {body:run} = await call('start',{method:'POST',cookie,body:{maxVersion:2}});
+  assert.ok(Number.isInteger(run.seed) && run.seed >= 0 && run.seed < 2 ** 32);
+  assert.deepEqual(auth.verify('raid-v1',run.ticket),{day:run.day,player:player.id,version:2,seed:run.seed});
+  const seeds = new Set([run.seed]);
+  for (let n = 0; n < 2; n++) seeds.add((await call('start',{method:'POST',cookie,body:{maxVersion:2}})).body.seed);
+  assert.ok(seeds.size > 1, 'each ranked start draws a fresh seed');
   const finish = (body,game='raid') => call('finish',{method:'POST',game,cookie,body});
   assert.equal((await finish({ticket:run.ticket,history:[4],score:99999})).status,400);
   const foreignPlayer = auth.signed('raid-v1',{day:run.day,version:1,player:'456'},10000);
@@ -70,10 +76,22 @@ test('Raid Relay uses the shared Twitch login and records only completed pinball
   assert.equal((await finish({ticket:run.ticket,history:[31340]},'patch')).status,403);
   assert.equal(writes.length,0);
 
-  // Three v1 balls draining without flips, including the automatic ball saves.
-  const result = await finish({ticket:run.ticket,history:[31340],score:99999});
+  // An idle game recorded on one seed does not verify on another seed.
+  const seeded = seed => auth.signed('raid-v1',{day:run.day,player:player.id,version:2,seed},10000);
+  assert.equal((await finish({ticket:seeded(424243),history:[28504]})).status,400);
+  assert.equal(writes.length,0);
+
+  // A v1 ticket issued before the seeded release still verifies: three balls
+  // draining without flips, including the automatic ball saves.
+  const v1 = auth.signed('raid-v1',{day:run.day,player:player.id,version:1},10000);
+  const result = await finish({ticket:v1,history:[31340],score:99999});
   assert.equal(result.status,200);
   assert.deepEqual(result.body,{score:600,best:600,allTimeBest:900,rank:2,day:run.day,today:run.day});
   assert.deepEqual(writes[0].slice(3,8),
     ['ilyynina:{raid-v1}:day:'+run.day,'ilyynina:{raid-v1}:best','ilyynina:{raid-v1}:profiles',player.id,600]);
+
+  // The same idle inputs on their own seed verify to that game's score.
+  const own = await finish({ticket:seeded(424242),history:[28504]});
+  assert.equal(own.status,200);
+  assert.equal(writes[1][7],2600);
 });

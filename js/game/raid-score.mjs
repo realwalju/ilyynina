@@ -1,7 +1,10 @@
 import { launch, newGame, STEP, step } from './pinball.mjs';
 
 // Increment the version when changing table geometry, physics or scoring.
-export const RAID_VERSION = 1;
+// Version 2 seeds each ranked game's plunger; version 1 tickets issued before
+// the change still verify until they expire.
+export const RAID_VERSION = 2;
+export const isRaidSeed = seed => Number.isInteger(seed) && seed >= 0 && seed <= 0xFFFFFFFF;
 export const MAX_RAID_TICKS = Math.round(30 * 60 / STEP);
 export const MAX_RAID_GROUPS = 3072;
 
@@ -29,8 +32,9 @@ export function createRaidRecorder() {
   };
 }
 
-export function replayRaidScore(history, version = RAID_VERSION) {
-  if (version !== RAID_VERSION || !Array.isArray(history) || !history.length || history.length > MAX_RAID_GROUPS) return null;
+export function replayRaidScore(history, version = RAID_VERSION, seed) {
+  if (version === 1 ? seed !== undefined : version !== 2 || !isRaidSeed(seed)) return null;
+  if (!Array.isArray(history) || !history.length || history.length > MAX_RAID_GROUPS) return null;
   let total = 0;
   let lastMask = -1;
   for (const group of history) {
@@ -40,7 +44,7 @@ export function replayRaidScore(history, version = RAID_VERSION) {
     if (total > MAX_RAID_TICKS) return null;
   }
 
-  const game = newGame();
+  const game = newGame(version === 1 ? undefined : seed);
   for (const group of history) {
     const ticks = Math.floor(group / 4);
     const mask = group % 4;

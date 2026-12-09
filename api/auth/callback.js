@@ -5,8 +5,10 @@ module.exports = a.handler(async (req,res) => {
   const state = a.verify('nina-oauth',a.cookie(req,'nina_oauth'));
   const returnState = state || req.query.state;
   const back = typeof returnState === 'string' && returnState.startsWith('raid.') ? '/raid-relay.html' : '/patch-bay.html';
-  a.setCookie(res,'nina_oauth','',0);
+  // Keep the state cookie on a mismatch: it may belong to a newer sign-in
+  // started in another tab whose callback has not arrived yet.
   if (!state || state !== req.query.state) return a.redirect(res,back+'?signin=expired#leaderboard');
+  a.setCookie(res,'nina_oauth','',0);
   if (req.query.error || !req.query.code) return a.redirect(res,back+'?signin=cancelled#leaderboard');
   const {id,password} = a.credentials();
   let token;

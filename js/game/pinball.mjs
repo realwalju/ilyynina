@@ -6,12 +6,27 @@ const GRAVITY = 670;
 const MAX_SPEED = 1300;
 const spawn = () => ({ x: 382, y: 522, vx: 0, vy: 0 });
 
-export function newGame() {
+// A seed (any 32-bit unsigned integer) sets the plunger strength of every
+// launch, so inputs recorded on one game do not replay on another. Without a
+// seed each ball launches at a fixed speed, as in version 1 of ranked play.
+export function newGame(seed) {
   return { phase: 'ready', ball: spawn(), number: 1, score: 0, raids: 0, lit: 0,
-    time: 0, servedAt: 0, saveUsed: false, entered: false,
+    time: 0, servedAt: 0, saveUsed: false, entered: false, stillSince: 0,
     held: [false,false], lift: [0,0], bumperAt: [-10,-10,-10], slingAt: [-10,-10],
-    event: null };
+    event: null, rng: seed === undefined ? null : seed >>> 0 };
 }
+
+// mulberry32: 32-bit integer steps, so every JS engine draws the same values.
+function draw(game) {
+  let t = game.rng = (game.rng + 0x6D2B79F5) >>> 0;
+  t = Math.imul(t ^ t >>> 15, t | 1);
+  t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+// Every speed from 900 to 1220 serves through the orbit, so the +/-30 spread
+// around each ball's base speed always reaches the main field.
+const PLUNGER_SPREAD = 60;
+const STILL_ABOVE = 470, STILL_SPEED = 10, STILL_SECONDS = 2, NUDGE = 160;
 
 function notify(game, kind, text) {
   game.event = { kind, text, time: game.time };
@@ -20,9 +35,11 @@ export function launch(game) {
   if (game.phase !== 'ready' && game.phase !== 'serve') return;
   game.ball = spawn();
   game.ball.vy = -1020 - (game.number-1)*31;
+  if (game.rng !== null) game.ball.vy -= (draw(game) - .5) * PLUNGER_SPREAD;
   game.phase = 'playing';
   game.entered = false;
   game.servedAt = game.time;
+  game.stillSince = game.time;
   notify(game, 'launch', 'Ball ' + game.number + ' in play');
 }
 export function pause(game) {
@@ -137,5 +154,16 @@ export function step(game) {
   }
   const speed = Math.sqrt(b.vx*b.vx + b.vy*b.vy);
   if (speed > MAX_SPEED) { b.vx *= MAX_SPEED/speed; b.vy *= MAX_SPEED/speed; }
+  // Ball search (seeded games only, so version 1 replays are unchanged): a
+  // ball resting above flipper reach, such as on top of the closed launch
+  // gate, is nudged back toward the middle of the playfield after 2 seconds.
+  if (game.rng !== null) {
+    if (b.y > STILL_ABOVE || speed > STILL_SPEED) game.stillSince = game.time;
+    else if (game.time-game.stillSince >= STILL_SECONDS) {
+      b.vx += (b.x > MOUTH.x ? -1 : 1)*NUDGE;
+      b.vy -= NUDGE;
+      game.stillSince = game.time;
+    }
+  }
   if (b.y > HEIGHT+BALL_RADIUS) drain(game);
 }

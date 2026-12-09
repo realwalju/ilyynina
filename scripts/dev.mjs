@@ -8,7 +8,7 @@ const root = new URL('../', import.meta.url);
 const port = Number(process.env.PORT || 4175);
 process.env.ARCADE_ORIGIN ||= 'http://localhost:' + port;
 const types = {'.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
-  '.mjs':'text/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.svg':'image/svg+xml',
+  '.mjs':'text/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.svg':'image/svg+xml',
   '.ico':'image/x-icon', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.avif':'image/avif',
   '.woff2':'font/woff2'};
 const pages = new Set(['index', 'about', 'emotes', 'patch-bay', 'play', 'raid-relay', 'setup', 'watch']);
@@ -50,7 +50,7 @@ createServer(async (req, res) => {
     if (file === 'links/') file = 'links/index.html';
     if (pages.has(file)) file += '.html';
     const publicFile = pages.has(file.replace(/\.html$/, '')) || file === 'links/index.html'
-      || ['apple-touch-icon.png','favicon.svg','favicon.ico','robots.txt'].includes(file)
+      || ['apple-touch-icon.png','favicon.svg','favicon.ico','robots.txt','sitemap.xml'].includes(file)
       || /^(?:css|assets|js)\/[\w.\/-]+$/.test(file);
     if (!publicFile || file.split('/').some(part => part.startsWith('.'))) {
       await sendNotFound(res, url.pathname); return;

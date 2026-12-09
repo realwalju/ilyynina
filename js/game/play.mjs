@@ -16,7 +16,9 @@ const lamps = [...document.querySelectorAll('[data-lamp]')];
 const ui = Object.fromEntries(['score','ball-number','message','best','raids'].map(id => [id,byId(id)]));
 const recordKey = 'ilyynina.raid-relay.best.v1';
 const number = new Intl.NumberFormat('en-US');
-let game = newGame();
+// Practice uses a random plunger seed too, so it plays like a ranked game.
+const practiceGame = () => newGame(crypto.getRandomValues(new Uint32Array(1))[0]);
+let game = practiceGame();
 let best = savedBest();
 let previous = 0, remainder = 0, frame = 0;
 let audio;
@@ -82,7 +84,7 @@ function startRanked(run) {
   cancelAnimationFrame(frame);
   if (game.score) saveScore();
   clearInputs();
-  game = newGame();
+  game = newGame(run.seed);
   ranked = {run, recorder:createRaidRecorder()};
   text(ui.message, 'Ranked game ready. Launch your first ball.');
   paint();
@@ -125,7 +127,7 @@ function update(now) {
 function activate() {
   if(game.phase==='playing') return doPause();
   if(game.phase==='over') {
-    game=newGame();
+    game=practiceGame();
     ranked=null;
   }
   if(game.phase==='paused') {

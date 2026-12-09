@@ -84,12 +84,12 @@ window.SITE = {
     { slug: 'GorgeousGiantArugulaFailFish-_wTqgLNC9WtiNyl2', title: 'Crazy as it gets', meta: '0:29 - 3.3K views' },
     { slug: 'CrunchyCrunchyPepperUncleNox-MVFqnZuq8N8rcqnj', title: 'Yaz, bro', meta: '0:17 - 2.5K views' },
     { slug: 'OptimisticDignifiedOctopusCurseLit-5y_pZ3_QXCAg2FjD', title: 'IRL Globals prac room', meta: '0:30 - with MiniMikaela' },
-    { slug: 'ShyShySandpiperPoooound-fzpS2se008bO1Ilh', title: 'Nini floss', meta: '0:30 - this month' },
-    { slug: 'SourCaringGnatHeyGuys-OxlRvISKRBfBcriD', title: 'Bunny bouncing', meta: '0:24 - this month' },
+    { slug: 'ShyShySandpiperPoooound-fzpS2se008bO1Ilh', title: 'Nini floss', meta: '0:30 - Nov 2026' },
+    { slug: 'SourCaringGnatHeyGuys-OxlRvISKRBfBcriD', title: 'Bunny bouncing', meta: '0:24 - Nov 2026' },
     // Watch page only (home shows the first six).
-    { slug: 'SecretiveYummySpiderNotATK-4KHm2uXmeAncdh48', title: 'hi hi hi hi hi', meta: 'this week' },
-    { slug: 'BraveWealthyTigerPrimeMe-dVTiFLKi5qo7KZbu', title: "I don't even want the token anymore", meta: 'this week' },
-    { slug: 'InnocentFilthyAmazonDansGame-6d8CaBZpdSOjN9fV', title: 'First GTA 5 playthrough', meta: 'this week' },
+    { slug: 'SecretiveYummySpiderNotATK-4KHm2uXmeAncdh48', title: 'hi hi hi hi hi', meta: 'Nov 2026' },
+    { slug: 'BraveWealthyTigerPrimeMe-dVTiFLKi5qo7KZbu', title: "I don't even want the token anymore", meta: 'Nov 2026' },
+    { slug: 'InnocentFilthyAmazonDansGame-6d8CaBZpdSOjN9fV', title: 'First GTA 5 playthrough', meta: 'Nov 2026' },
   ],
 
   /* --- Highlights --------------------------------------------------------
@@ -139,7 +139,7 @@ window.SITE = {
     { quote: 'Mastery Monday', source: 'Stream title, Mondays', note: 'Mondays are for getting better. And token hunting.' },
     { quote: 'NINA LEAKS INSANE NEW TECH', source: 'Clip title, by chat', note: 'It was not insane. It may not have been tech.' },
     { quote: 'Nina getting bullied', source: 'Clip title, by chat', note: 'A recurring genre.' },
-    { quote: 'nini floss', source: 'Clip title, this month', note: 'Yes, the dance.' },
+    { quote: 'nini floss', source: 'Clip title, Nov 2026', note: 'Yes, the dance.' },
   ],
 
   /* --- Career (About page) -------------------------------------------------

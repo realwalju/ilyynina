@@ -4,11 +4,18 @@ const crypto = require('node:crypto');
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
+const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
 function origin() {
   const site = process.env.ARCADE_ORIGIN || (process.env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL);
   if (!site) throw new HttpError(503, 'not_configured');
-  return new URL(site).origin;
+  const url = new URL(site);
+  // Session cookies are only marked Secure over HTTPS, so plain HTTP is
+  // accepted for local development and nowhere else.
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback.has(url.hostname))) throw new HttpError(503, 'not_configured');
+  return url.origin;
 }
+// The largest legitimate request, a full Raid Relay replay, is under 16 KiB.
+const maxBodyBytes = 32768;
 function secret() {
   const key = process.env.SESSION_SECRET;
   if (!key || key.length < 32) throw new HttpError(503, 'not_configured');
@@ -73,6 +80,7 @@ function handler(fn) {
     res.setHeader('Cache-Control','private, no-store');
     try {
       if (req.method === 'POST' && req.headers.origin !== origin()) throw new HttpError(403,'bad_origin');
+      if (req.method === 'POST' && Number(req.headers['content-length']) > maxBodyBytes) throw new HttpError(413,'payload_too_large');
       await fn(req,res);
     } catch (err) {
       json(res, err.status || 503, {error: err instanceof HttpError ? err.message : 'temporarily_unavailable'});

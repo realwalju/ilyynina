@@ -578,6 +578,11 @@ a.cmd:hover, button.cmd:hover { border-color: var(--mint); color: var(--text); }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }
   .page-head { padding: 44px 0 34px; }
 }
+/* Fit all seven nav links on 360-400px phones instead of clipping "Links". */
+@media (max-width: 400px) {
+  .nav-menu { gap: 10px; }
+  .nav-menu a { font-size: 13px; }
+}
 @media (max-width: 640px) {
   .gear { grid-template-columns: 1fr; }
 }

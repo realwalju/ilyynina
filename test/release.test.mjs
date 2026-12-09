@@ -18,7 +18,10 @@ const publicPages = [
   'links/index.html',
 ];
 
+const site = 'https://ilyynina.com';
+
 test('public HTML pages have release metadata, favicons, analytics, and valid local refs', async () => {
+  const sitemap = await readFile(new URL('sitemap.xml', root), 'utf8');
   for (const page of publicPages) {
     const html = await readFile(new URL(page, root), 'utf8');
     assert.doesNotMatch(html, /noindex|nofollow|Prototype for a pitch/i, page + ' should allow indexing');
@@ -28,6 +31,18 @@ test('public HTML pages have release metadata, favicons, analytics, and valid lo
     assert.match(html, /property="og:title"/, page + ' needs og:title');
     assert.match(html, /name="twitter:card"/, page + ' needs twitter:card');
     assert.match(html, /\/_vercel\/insights\/script\.js/, page + ' needs Vercel insights');
+
+    // Link previews need absolute URLs on the canonical domain, and the image must ship.
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+    assert.ok(canonical?.startsWith(site + '/'), page + ' needs a canonical URL on ' + site);
+    assert.match(html, new RegExp('property="og:url" content="' + canonical + '"'), page + ' og:url should match canonical');
+    assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'), page + ' should be listed in sitemap.xml');
+    for (const meta of ['og:image', 'twitter:image']) {
+      const image = html.match(new RegExp('(?:property|name)="' + meta + '" content="([^"]+)"'))?.[1];
+      assert.ok(image?.startsWith(site + '/assets/'), page + ' ' + meta + ' should be absolute');
+      await access(new URL(image.slice(site.length + 1), root));
+    }
+    assert.match(html, /property="og:image:alt" content="[^"]+"/, page + ' needs og:image:alt');
 
     for (const [, attr, target] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
       if (target.startsWith('http') || target.startsWith('#') || target.startsWith('/api/') || target.startsWith('/_vercel/')) continue;
@@ -44,6 +59,7 @@ test('release config includes robots.txt, 404.html, clean Vercel rewrites, and s
   const robots = await readFile(new URL('robots.txt', root), 'utf8');
   assert.match(robots, /Allow:\s*\//);
   assert.match(robots, /Disallow:\s*\/api\//);
+  assert.match(robots, /Sitemap:\s*https:\/\/ilyynina\.com\/sitemap\.xml/);
 
   const notFound = await readFile(new URL('404.html', root), 'utf8');
   assert.match(notFound, /name="robots" content="noindex"/);
